@@ -156,7 +156,7 @@
       rightUrl: "https://wcards-seven.vercel.app",
       leftLabel: "Player 1",
       rightLabel: "Player 2",
-      note: "Same address on both phones — players join the same game with a room code. Checked 2026-11-27: this app sends no frame-blocking headers, so both phones load here, and a phone's Reload button reloads the room you're in — your seat is kept. (Refreshing the whole bench page in the browser still restarts both phones at the home screen.)"
+      note: "Same address on both phones — players join the same game with a room code. Checked 2026-11-27: this app sends no frame-blocking headers, so both phones load here. One limit: a phone's Reload button restarts that phone at the home screen — browsers don't let this bench reload a phone in place, and WCards holds your seat on its server but has no 'return to your game' button yet, so a reloaded phone has to join again."
     },
     {
       id: "spotify-stats",
@@ -192,14 +192,13 @@
 
   function reloadFrame(side) {
     var f = document.getElementById('frame-' + side);
-    // Reload the page the frame is actually showing, not the address it
-    // started at — resetting src would throw away in-app navigation
-    // (e.g. a WCards room) even though the app's session survives a reload.
-    try {
-      f.contentWindow.location.reload();
-    } catch (e) {
-      f.src = f.src;
-    }
+    // A cross-origin frame cannot be reloaded in place from this page —
+    // proven 2026-11-27: contentWindow.location.reload() throws a
+    // SecurityError in Chromium. Resetting src is the only reload a bench
+    // like this can do, and it restarts the phone at the project's
+    // starting address. Apps that keep a sign-in (cookies/local storage)
+    // come back signed in; in-app places like a WCards room do not.
+    f.src = f.src;
     watchFrame(side);
   }
 
