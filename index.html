@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrderMeUp — Two-Phone Test Bench</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f4f4f2;
+    color: #1f2430;
+  }
+  header { text-align: center; padding: 20px 16px 4px; }
+  header h1 { font-size: 22px; margin: 0 0 6px; }
+  header p { margin: 0; font-size: 13px; color: #5a6070; }
+  .phones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 16px 8px;
+  }
+  .phone {
+    width: min(400px, 94vw);
+    aspect-ratio: 9 / 19.5;
+    max-height: 92vh;
+    background: #ffffff;
+    border: 3px solid #1f2430;
+    border-radius: 36px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 24px rgba(31, 36, 48, 0.15);
+  }
+  .labelbar {
+    background: #1f2430;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    padding: 8px 10px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 7px 10px;
+    background: #eceee9;
+    border-bottom: 1px solid #d8dad3;
+    font-size: 12px;
+  }
+  .controls .addr {
+    flex: 1 1 100%;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #444a58;
+    word-break: break-all;
+  }
+  .controls button, .controls select {
+    font-size: 12px;
+    padding: 4px 8px;
+    border: 1px solid #b9bdb2;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #1f2430;
+    cursor: pointer;
+  }
+  .controls a { font-size: 12px; color: #14532d; }
+  .controls label { font-size: 12px; color: #444a58; }
+  .phone iframe { flex: 1; width: 100%; border: 0; display: block; background: #ffffff; }
+  footer {
+    max-width: 860px;
+    margin: 10px auto 26px;
+    padding: 0 16px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #5a6070;
+    text-align: center;
+  }
+  @media (max-width: 900px) {
+    .phones { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>OrderMeUp — Two-Phone Test Bench</h1>
+  <p>Same Preview build on both phones · separate sign-ins · shared DEV data</p>
+</header>
+
+<main class="phones">
+  <section class="phone" aria-label="Keeper phone">
+    <div class="labelbar">Keeper — Preview</div>
+    <div class="controls">
+      <span class="addr" id="addr-left">https://family-grocery-app-seven.vercel.app</span>
+      <button type="button" onclick="reloadFrame('frame-left')">Reload</button>
+      <a id="open-left" href="https://family-grocery-app-seven.vercel.app" target="_blank" rel="noopener">Open in new tab &#8599;</a>
+    </div>
+    <iframe id="frame-left" title="Keeper — Preview (OrderMeUp app)"
+            src="https://family-grocery-app-seven.vercel.app"
+            loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </section>
+
+  <section class="phone" aria-label="Member phone">
+    <div class="labelbar">Member — Preview</div>
+    <div class="controls">
+      <span class="addr" id="addr-right">https://family-grocery-app-member.vercel.app</span>
+      <button type="button" onclick="reloadFrame('frame-right')">Reload</button>
+      <a id="open-right" href="https://family-grocery-app-member.vercel.app" target="_blank" rel="noopener">Open in new tab &#8599;</a>
+      <label for="preset-right">Phone shows:</label>
+      <select id="preset-right" onchange="setRightPreset(this)">
+        <option value="https://family-grocery-app-member.vercel.app" selected>Member address (same build)</option>
+        <option value="https://family-grocery-app-lab.vercel.app">Lab (comparison only)</option>
+      </select>
+    </div>
+    <iframe id="frame-right" title="Member — Preview (OrderMeUp app)"
+            src="https://family-grocery-app-member.vercel.app"
+            loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </section>
+</main>
+
+<footer>
+  Hosted bench: this page may frame the app because the app's DEV framing allowlist includes this page's origin plus muse.ai.
+  If a sign-in inside a frame doesn't stick on iPhone Safari, open that phone in a new tab instead.
+</footer>
+
+<script>
+  function reloadFrame(id) {
+    var f = document.getElementById(id);
+    f.src = f.src;
+  }
+  function setRightPreset(sel) {
+    var url = sel.value;
+    document.getElementById('frame-right').src = url;
+    document.getElementById('addr-right').textContent = url;
+    document.getElementById('open-right').href = url;
+  }
+</script>
+</body>
+</html>
