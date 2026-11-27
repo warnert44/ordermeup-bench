@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OrderMeUp — Two-Phone Test Bench</title>
+<title>2 Phones Test</title>
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
@@ -16,12 +16,24 @@
   header { text-align: center; padding: 20px 16px 4px; }
   header h1 { font-size: 22px; margin: 0 0 6px; }
   header p { margin: 0; font-size: 13px; color: #5a6070; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px 12px;
+    justify-content: center; align-items: center;
+    padding: 14px 16px 2px; font-size: 13px;
+  }
+  .toolbar select, .toolbar button {
+    font-size: 13px; padding: 6px 10px;
+    border: 1px solid #b9bdb2; border-radius: 6px;
+    background: #ffffff; color: #1f2430; cursor: pointer;
+  }
+  .toolbar select { font-weight: 600; }
+  .project-note {
+    max-width: 860px; margin: 8px auto 0; padding: 0 16px;
+    font-size: 12px; line-height: 1.5; color: #5a6070; text-align: center;
+  }
   .phones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 28px;
-    justify-content: center;
-    align-items: flex-start;
+    display: flex; flex-wrap: wrap; gap: 28px;
+    justify-content: center; align-items: flex-start;
     padding: 20px 16px 8px;
   }
   .phone {
@@ -32,55 +44,41 @@
     border: 3px solid #1f2430;
     border-radius: 36px;
     overflow: hidden;
-    display: flex;
-    flex-direction: column;
+    display: flex; flex-direction: column;
     box-shadow: 0 8px 24px rgba(31, 36, 48, 0.15);
   }
-  .labelbar {
-    background: #1f2430;
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 600;
-    text-align: center;
-    padding: 8px 10px;
+  .labelbar { background: #1f2430; padding: 8px 10px; }
+  .labelbar input {
+    width: 100%; background: transparent; border: 0; outline: none;
+    color: #ffffff; font-size: 14px; font-weight: 600; text-align: center;
+    font-family: inherit;
   }
+  .labelbar input:focus { background: rgba(255,255,255,0.12); border-radius: 4px; }
   .controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 10px;
-    padding: 7px 10px;
-    background: #eceee9;
-    border-bottom: 1px solid #d8dad3;
-    font-size: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+    padding: 7px 10px; background: #eceee9;
+    border-bottom: 1px solid #d8dad3; font-size: 12px;
   }
   .controls .addr {
     flex: 1 1 100%;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
-    color: #444a58;
-    word-break: break-all;
+    font-size: 11px; color: #444a58; word-break: break-all;
   }
-  .controls button, .controls select {
-    font-size: 12px;
-    padding: 4px 8px;
-    border: 1px solid #b9bdb2;
-    border-radius: 6px;
-    background: #ffffff;
-    color: #1f2430;
-    cursor: pointer;
+  .controls button {
+    font-size: 12px; padding: 4px 8px;
+    border: 1px solid #b9bdb2; border-radius: 6px;
+    background: #ffffff; color: #1f2430; cursor: pointer;
   }
   .controls a { font-size: 12px; color: #14532d; }
-  .controls label { font-size: 12px; color: #444a58; }
+  .blocked {
+    display: none; padding: 8px 10px; font-size: 12px; line-height: 1.45;
+    background: #fdf3e3; color: #6b4e12; border-bottom: 1px solid #ecd9ac;
+  }
+  .blocked.show { display: block; }
   .phone iframe { flex: 1; width: 100%; border: 0; display: block; background: #ffffff; }
   footer {
-    max-width: 860px;
-    margin: 10px auto 26px;
-    padding: 0 16px;
-    font-size: 12px;
-    line-height: 1.5;
-    color: #5a6070;
-    text-align: center;
+    max-width: 860px; margin: 10px auto 26px; padding: 0 16px;
+    font-size: 12px; line-height: 1.5; color: #5a6070; text-align: center;
   }
   @media (max-width: 900px) {
     .phones { flex-direction: column; align-items: center; }
@@ -89,57 +87,155 @@
 </head>
 <body>
 <header>
-  <h1>OrderMeUp — Two-Phone Test Bench</h1>
-  <p>Same Preview build on both phones · separate sign-ins · shared DEV data</p>
+  <h1>2 Phones Test</h1>
+  <p>Two phones side by side &middot; separate sign-ins on each &middot; pick a project to load it into both phones</p>
 </header>
 
+<div class="toolbar">
+  <label for="project-select">Project:</label>
+  <select id="project-select" onchange="loadProject(this.value)"></select>
+  <button type="button" onclick="reloadBoth()">Reload Both</button>
+  <button type="button" onclick="swapPhones()">Swap Phones</button>
+  <button type="button" onclick="resetBench()">Reset</button>
+</div>
+<p class="project-note" id="project-note"></p>
+
 <main class="phones">
-  <section class="phone" aria-label="Keeper phone">
-    <div class="labelbar">Keeper — Preview</div>
+  <section class="phone" aria-label="Left phone">
+    <div class="labelbar"><input id="label-left" type="text" value="Phone 1" aria-label="Left phone label"></div>
     <div class="controls">
-      <span class="addr" id="addr-left">https://family-grocery-app-seven.vercel.app</span>
-      <button type="button" onclick="reloadFrame('frame-left')">Reload</button>
-      <a id="open-left" href="https://family-grocery-app-seven.vercel.app" target="_blank" rel="noopener">Open in new tab &#8599;</a>
+      <span class="addr" id="addr-left"></span>
+      <button type="button" onclick="reloadFrame('left')">Reload</button>
+      <a id="open-left" href="#" target="_blank" rel="noopener">Open in new tab &#8599;</a>
     </div>
-    <iframe id="frame-left" title="Keeper — Preview (OrderMeUp app)"
-            src="https://family-grocery-app-seven.vercel.app"
+    <div class="blocked" id="blocked-left">
+      This phone looks blank &mdash; this project may be blocking framing from this page.
+      Use <strong>Open in new tab</strong> above for this phone instead.
+    </div>
+    <iframe id="frame-left" title="Left phone"
             loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
   </section>
 
-  <section class="phone" aria-label="Member phone">
-    <div class="labelbar">Member — Preview</div>
+  <section class="phone" aria-label="Right phone">
+    <div class="labelbar"><input id="label-right" type="text" value="Phone 2" aria-label="Right phone label"></div>
     <div class="controls">
-      <span class="addr" id="addr-right">https://family-grocery-app-member.vercel.app</span>
-      <button type="button" onclick="reloadFrame('frame-right')">Reload</button>
-      <a id="open-right" href="https://family-grocery-app-member.vercel.app" target="_blank" rel="noopener">Open in new tab &#8599;</a>
-      <label for="preset-right">Phone shows:</label>
-      <select id="preset-right" onchange="setRightPreset(this)">
-        <option value="https://family-grocery-app-member.vercel.app" selected>Member address (same build)</option>
-        <option value="https://family-grocery-app-lab.vercel.app">Lab (comparison only)</option>
-      </select>
+      <span class="addr" id="addr-right"></span>
+      <button type="button" onclick="reloadFrame('right')">Reload</button>
+      <a id="open-right" href="#" target="_blank" rel="noopener">Open in new tab &#8599;</a>
     </div>
-    <iframe id="frame-right" title="Member — Preview (OrderMeUp app)"
-            src="https://family-grocery-app-member.vercel.app"
+    <div class="blocked" id="blocked-right">
+      This phone looks blank &mdash; this project may be blocking framing from this page.
+      Use <strong>Open in new tab</strong> above for this phone instead.
+    </div>
+    <iframe id="frame-right" title="Right phone"
             loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
   </section>
 </main>
 
 <footer>
-  Hosted bench: this page may frame the app because the app's DEV framing allowlist includes this page's origin plus muse.ai.
-  If a sign-in inside a frame doesn't stick on iPhone Safari, open that phone in a new tab instead.
+  2 Phones Test bench &middot; If a sign-in inside a frame doesn&rsquo;t stick after a reload, open that phone in a new tab instead &mdash; the two tabs still test side by side.
 </footer>
 
 <script>
-  function reloadFrame(id) {
-    var f = document.getElementById(id);
+  // Project list — adding a project later is one entry here:
+  // name, the address for each phone, and the default label for each phone.
+  var PROJECTS = [
+    {
+      id: "ordermeup",
+      name: "OrderMeUp",
+      leftUrl: "https://family-grocery-app-seven.vercel.app",
+      rightUrl: "https://family-grocery-app-member.vercel.app",
+      leftLabel: "Keeper",
+      rightLabel: "Member",
+      note: "Same build on both phones, two different addresses so each phone keeps its own sign-in. This pairing has already passed its two-sign-in test on this bench."
+    },
+    {
+      id: "wcards",
+      name: "WCards",
+      leftUrl: "https://wcards-seven.vercel.app",
+      rightUrl: "https://wcards-seven.vercel.app",
+      leftLabel: "Player 1",
+      rightLabel: "Player 2",
+      note: "Same address on both phones — players join the same game with a room code. Checked 2026-11-27: this app sends no frame-blocking headers, so both phones should load here."
+    },
+    {
+      id: "spotify-stats",
+      name: "Spotify Stats",
+      leftUrl: "https://spotify-stats-app-nu.vercel.app",
+      rightUrl: "https://spotify-stats-app-nu.vercel.app",
+      leftLabel: "Phone 1",
+      rightLabel: "Phone 2",
+      note: "Same address on both phones. Checked 2026-11-27: this app sends no frame-blocking headers, so both phones should load here. Heads-up: its database is currently paused, so the app may open but show no data — that is the app, not this bench."
+    }
+  ];
+
+  var currentProject = PROJECTS[0];
+
+  function setPhone(side, url, label) {
+    document.getElementById('frame-' + side).src = url;
+    document.getElementById('addr-' + side).textContent = url;
+    document.getElementById('open-' + side).href = url;
+    if (label !== undefined) {
+      document.getElementById('label-' + side).value = label;
+    }
+    watchFrame(side);
+  }
+
+  function loadProject(id) {
+    for (var i = 0; i < PROJECTS.length; i++) {
+      if (PROJECTS[i].id === id) { currentProject = PROJECTS[i]; break; }
+    }
+    document.getElementById('project-note').textContent = currentProject.note;
+    setPhone('left', currentProject.leftUrl, currentProject.leftLabel);
+    setPhone('right', currentProject.rightUrl, currentProject.rightLabel);
+  }
+
+  function reloadFrame(side) {
+    var f = document.getElementById('frame-' + side);
     f.src = f.src;
+    watchFrame(side);
   }
-  function setRightPreset(sel) {
-    var url = sel.value;
-    document.getElementById('frame-right').src = url;
-    document.getElementById('addr-right').textContent = url;
-    document.getElementById('open-right').href = url;
+
+  function reloadBoth() { reloadFrame('left'); reloadFrame('right'); }
+
+  function swapPhones() {
+    var lUrl = document.getElementById('addr-left').textContent;
+    var rUrl = document.getElementById('addr-right').textContent;
+    var lLabel = document.getElementById('label-left').value;
+    var rLabel = document.getElementById('label-right').value;
+    setPhone('left', rUrl, rLabel);
+    setPhone('right', lUrl, lLabel);
   }
+
+  function resetBench() { loadProject(currentProject.id); }
+
+  // Honest blocked-state check: if a frame hasn't fired its load event
+  // shortly after being set, show the notice with the Open fallback.
+  var frameTimers = {};
+  function watchFrame(side) {
+    var notice = document.getElementById('blocked-' + side);
+    notice.classList.remove('show');
+    if (frameTimers[side]) { clearTimeout(frameTimers[side]); }
+    frameTimers[side] = setTimeout(function () {
+      notice.classList.add('show');
+    }, 6000);
+  }
+  ['left', 'right'].forEach(function (side) {
+    document.getElementById('frame-' + side).addEventListener('load', function () {
+      if (frameTimers[side]) { clearTimeout(frameTimers[side]); }
+      document.getElementById('blocked-' + side).classList.remove('show');
+    });
+  });
+
+  // Build the dropdown from the project list and load the first project.
+  var sel = document.getElementById('project-select');
+  PROJECTS.forEach(function (p) {
+    var opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = p.name;
+    sel.appendChild(opt);
+  });
+  loadProject(PROJECTS[0].id);
 </script>
 </body>
 </html>
