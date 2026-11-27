@@ -156,7 +156,7 @@
       rightUrl: "https://wcards-seven.vercel.app",
       leftLabel: "Player 1",
       rightLabel: "Player 2",
-      note: "Same address on both phones — players join the same game with a room code. Checked 2026-11-27: this app sends no frame-blocking headers, so both phones should load here."
+      note: "Same address on both phones — players join the same game with a room code. Checked 2026-11-27: this app sends no frame-blocking headers, so both phones load here, and a phone's Reload button reloads the room you're in — your seat is kept. (Refreshing the whole bench page in the browser still restarts both phones at the home screen.)"
     },
     {
       id: "spotify-stats",
@@ -192,7 +192,14 @@
 
   function reloadFrame(side) {
     var f = document.getElementById('frame-' + side);
-    f.src = f.src;
+    // Reload the page the frame is actually showing, not the address it
+    // started at — resetting src would throw away in-app navigation
+    // (e.g. a WCards room) even though the app's session survives a reload.
+    try {
+      f.contentWindow.location.reload();
+    } catch (e) {
+      f.src = f.src;
+    }
     watchFrame(side);
   }
 
